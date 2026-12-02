@@ -37,17 +37,16 @@ t.test('returns a tarball from node_modules', async t => {
     { bin: { a: 'index.js' }, _resolved: resolve(path, 'node_modules/a') },
     { where: path }
   )
-  tar.list({
-    filter: p => {
+  await tar.list({
+    input: res,
+    onEntry: entry => {
       t.match(
-        p,
+        entry.path,
         /package.json|index.js/,
         'should return tarball with expected files'
       )
     },
-  }).on('error', e => {
-    throw e
-  }).end(res)
+  })
 })
 
 t.test('node_modules folder within a linked dir', async t => {

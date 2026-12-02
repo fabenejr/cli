@@ -14,9 +14,11 @@ const nodeModulesTarball = (manifest) =>
     .then(files =>
       files.map(file => relative(manifest._resolved, file))
     )
+    // tar.create() gives a web ReadableStream
     .then(files =>
-      tar.c(tarCreateOptions(manifest), files).concat()
+      new Response(tar.create(tarCreateOptions(manifest), files)).arrayBuffer()
     )
+    .then(data => Buffer.from(data))
 
 const tarball = (manifest, opts) => {
   const resolved = manifest._resolved
